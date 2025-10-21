@@ -7,5 +7,10 @@
 int truncate(const char *path, off_t length)
 {
 	/* TODO: Implement truncate(). */
-	return -1;
+	long res = syscall(__NR_truncate, path, length);
+	if (res < 0) {
+		errno = -res;
+		return -1;
+	}
+	return 0;
 }

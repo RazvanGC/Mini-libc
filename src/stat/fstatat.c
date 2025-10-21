@@ -43,11 +43,37 @@ struct statx {
 int fstatat_statx(int fd, const char *restrict path, struct stat *restrict st, int flag)
 {
 	/* TODO: Implement fstatat_statx(). Use statx and makedev above. */
-	return -1;
+	struct statx stx;
+
+	long ret = syscall(__NR_statx, fd, path, flag, STATX_BASIC_STATS, &stx);
+
+	if (ret < 0) {
+		errno = -ret;
+		return -1;
+	}
+
+	st->st_dev = makedev(stx.stx_dev_major, stx.stx_dev_minor);
+	st->st_ino = stx.stx_ino;
+	st->st_mode = stx.stx_mode;
+	st->st_nlink = stx.stx_nlink;
+	st->st_uid = stx.stx_uid;
+	st->st_gid = stx.stx_gid;
+	st->st_rdev = makedev(stx.stx_rdev_major, stx.stx_rdev_minor);
+	st->st_size = (int64_t)stx.stx_size;
+	st->st_blocks = (int64_t)stx.stx_blocks;
+	st->st_blksize = (int64_t)stx.stx_blksize;
+	st->st_atime = (uint64_t)stx.stx_atime.tv_sec;
+	st->st_atime_nsec = (uint64_t)stx.stx_atime.tv_nsec;
+	st->st_mtime = (uint64_t)stx.stx_mtime.tv_sec;
+	st->st_mtime_nsec = (uint64_t)stx.stx_mtime.tv_nsec;
+	st->st_ctime = (uint64_t)stx.stx_ctime.tv_sec;
+	st->st_ctime_nsec = (uint64_t)stx.stx_ctime.tv_nsec;
+
+	return 0;
 }
 
 int fstatat(int fd, const char *restrict path, struct stat *restrict st, int flag)
 {
 	/* TODO: Implement fstatat(). Use fstatat_statx(). */
-	return -1;
+	return fstatat_statx(fd, path, st, flag);
 }
