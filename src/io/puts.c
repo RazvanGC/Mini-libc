@@ -1,4 +1,3 @@
-#include <stdio.h>
 #include <internal/syscall.h>
 #include <internal/io.h>
 #include <errno.h>
